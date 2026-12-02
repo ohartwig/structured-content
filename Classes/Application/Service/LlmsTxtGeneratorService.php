@@ -196,6 +196,29 @@ final readonly class LlmsTxtGeneratorService
     }
 
     /**
+     * When the content behind the llms.txt and llms-full.md of this site
+     * language last changed, as a Unix timestamp, or null when no page
+     * says.
+     *
+     * The newest change time of any page the files can list (menu-hidden
+     * pages included, as the featured section may take them), reading both
+     * `SYS_LASTCHANGED` (content elements) and `tstamp` (the page record)
+     * - the same pair the XML sitemap's lastmod is built from. The files are
+     * generated on request, so this is the honest Last-Modified: what a
+     * client gets reflects the tree as of this moment, which has not changed
+     * since that time.
+     */
+    public function lastModified(SiteContext $context): ?int
+    {
+        $newest = 0;
+        foreach ($this->pageTree->loadVisiblePages($context->rootPageId, $context->languageId, 0, true) as $page) {
+            $newest = max($newest, (int) ($page['SYS_LASTCHANGED'] ?? 0), (int) ($page['tstamp'] ?? 0));
+        }
+
+        return $newest > 0 ? $newest : null;
+    }
+
+    /**
      * The summary blockquote under the H1 (llmstxt.org: "a blockquote with a
      * short summary of the project").
      *

@@ -67,11 +67,22 @@ final readonly class LlmsTxtMiddleware implements MiddlewareInterface
 
         $stream = $this->streamFactory->createStream($body);
 
-        return $this->responseFactory->createResponse(200)
+        $response = $this->responseFactory->createResponse(200)
             ->withHeader('Content-Type', $contentType)
             ->withHeader('Cache-Control', 'public, max-age=3600')
             ->withHeader('X-Robots-Tag', 'noindex')
             ->withBody($stream);
+
+        // Without Last-Modified a reader cannot tell whether the file keeps
+        // up with the site: the freshness check of an agent-readiness
+        // measurement compares it with the newest sitemap lastmod and
+        // reports "cannot be checked" when it is missing.
+        $lastModified = $this->generator->lastModified($context);
+        if (null !== $lastModified) {
+            $response = $response->withHeader('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified) . ' GMT');
+        }
+
+        return $response;
     }
 
     /**

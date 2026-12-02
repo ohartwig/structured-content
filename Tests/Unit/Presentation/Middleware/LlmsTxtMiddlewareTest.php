@@ -55,12 +55,18 @@ final class LlmsTxtMiddlewareTest extends TestCase
 
     private bool $handlerCalled = false;
 
-    private function middleware(): LlmsTxtMiddleware
+    /**
+     * @param list<array<string, mixed>> $pages
+     */
+    private function middleware(array $pages = []): LlmsTxtMiddleware
     {
         // An empty page tree: the file still has its heading, so a 200 with
         // a body proves the middleware answered rather than passed on.
+        $tree = self::createStub(PageTreeRepositoryInterface::class);
+        $tree->method('loadVisiblePages')->willReturn($pages);
+
         return new LlmsTxtMiddleware(
-            new LlmsTxtGeneratorService(self::createStub(PageTreeRepositoryInterface::class)),
+            new LlmsTxtGeneratorService($tree),
             new SiteContextFactory(),
             new ResponseFactory(),
             new StreamFactory(),
@@ -149,6 +155,35 @@ final class LlmsTxtMiddlewareTest extends TestCase
         $this->middleware()->process($this->request('/llms.txt', null, null), $this->handler());
 
         self::assertTrue($this->handlerCalled);
+    }
+
+    /**
+     * Without Last-Modified the freshness of the file cannot be judged
+     * against the sitemap. The newest change of any listed page counts,
+     * whether it was the page record (tstamp) or its content
+     * (SYS_LASTCHANGED).
+     */
+    #[Test]
+    public function lastModifiedIsTheNewestChangeOfAnyListedPage(): void
+    {
+        $pages = [
+            ['uid' => 2, 'pid' => 1, 'title' => 'A', 'slug' => '/a', 'tstamp' => 1_700_000_000, 'SYS_LASTCHANGED' => 1_700_000_500],
+            ['uid' => 3, 'pid' => 1, 'title' => 'B', 'slug' => '/b', 'tstamp' => 1_764_000_000, 'SYS_LASTCHANGED' => 0],
+        ];
+
+        foreach (['/llms.txt', '/llms-full.md'] as $path) {
+            $response = $this->middleware($pages)->process($this->request($path, $this->site(), 0), $this->handler());
+
+            self::assertSame('Mon, 24 Nov 2025 16:00:00 GMT', $response->getHeaderLine('Last-Modified'), $path);
+        }
+    }
+
+    #[Test]
+    public function withoutAnyPageChangeTimeThereIsNoLastModified(): void
+    {
+        $response = $this->middleware()->process($this->request('/llms.txt', $this->site(), 0), $this->handler());
+
+        self::assertFalse($response->hasHeader('Last-Modified'));
     }
 
     #[Test]

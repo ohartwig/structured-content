@@ -143,7 +143,7 @@ final readonly class PageTreeRepository implements PageTreeRepositoryInterface
         }
 
         $query = $qb
-            ->select('uid', 'pid', 'title', 'slug', 'description', 'abstract', 'doktype', 'crdate')
+            ->select('uid', 'pid', 'title', 'slug', 'description', 'abstract', 'doktype', 'crdate', 'tstamp', 'SYS_LASTCHANGED')
             ->from('pages')
             ->where(...$conditions)
             ->orderBy('sorting', 'ASC');
@@ -164,7 +164,7 @@ final readonly class PageTreeRepository implements PageTreeRepositoryInterface
             $tQb = $this->connectionPool->getQueryBuilderForTable('pages');
             $tQb->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
             $translations = $tQb
-                ->select('uid', 'l10n_parent', 'title', 'slug', 'description', 'abstract')
+                ->select('uid', 'l10n_parent', 'title', 'slug', 'description', 'abstract', 'tstamp', 'SYS_LASTCHANGED')
                 ->from('pages')
                 ->where(
                     $tQb->expr()->eq('sys_language_uid', $tQb->createNamedParameter($languageId, ParameterType::INTEGER)),
@@ -187,6 +187,10 @@ final readonly class PageTreeRepository implements PageTreeRepositoryInterface
                     $row['slug'] = trim((string) ($t['slug'] ?? '')) !== '' ? $t['slug'] : $row['slug'];
                     $row['description'] = trim((string) ($t['description'] ?? '')) !== '' ? $t['description'] : $row['description'];
                     $row['abstract'] = trim((string) ($t['abstract'] ?? '')) !== '' ? $t['abstract'] : $row['abstract'];
+                    // The translation is what this language shows, so its own
+                    // change time counts too (llms.txt Last-Modified).
+                    $row['tstamp'] = max((int) ($row['tstamp'] ?? 0), (int) ($t['tstamp'] ?? 0));
+                    $row['SYS_LASTCHANGED'] = max((int) ($row['SYS_LASTCHANGED'] ?? 0), (int) ($t['SYS_LASTCHANGED'] ?? 0));
                 }
             }
             unset($row);
