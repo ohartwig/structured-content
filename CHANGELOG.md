@@ -3,6 +3,18 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.16.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.15.2...v2.16.0) (2026-12-02)
+
+### :sparkles: Features
+
+* **schema:** the publishing organisation authors an article nobody else does ([ef89b73](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/ef89b73ec22c0750f500306e5a9bd6b64d623325))
+* **llms-txt:** send Last-Modified with llms.txt and llms-full.md ([f1f9cfa](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/f1f9cfa8558fa9724bf917590247cf8eb985d89a))
+* **robots:** name the AI crawlers in robots.txt by purpose ([910cffd](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/910cffd66306dbdbeb60865f757afbde02f73ecb))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([a010826](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/a0108267323256bff3076c5004f0969d77aa5e4f))
+
 ## [2.15.2](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.15.1...v2.15.2) (2026-11-27)
 
 ### :bug: Fixes
