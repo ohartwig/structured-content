@@ -16,6 +16,9 @@ categories:
   structuredContent.llmsTxt:
     label: 'llms.txt'
     parent: structuredContent
+  structuredContent.robotsTxt:
+    label: 'robots.txt'
+    parent: structuredContent
 
 settings:
   structuredContent.enabled:
@@ -255,6 +258,13 @@ settings:
     type: stringlist
     default: []
     category: structuredContent.schema
+
+  structuredContent.robotsTxt.nameAiCrawlers:
+    label: 'Name AI crawlers in robots.txt'
+    description: 'Adds groups for the AI crawlers (model training, search index, fetches on behalf of a user) in front of the User-Agent: * group of the site''s robots.txt route, each with a copy of the rules of the * group, Content-Signal included. What a crawler may fetch does not change. Left alone when the robots.txt already names one of these crawlers or has no * group.'
+    type: bool
+    default: true
+    category: structuredContent.robotsTxt
 
   structuredContent.llmsTxt.enabled:
     label: 'Enable llms.txt Auto-Generation'

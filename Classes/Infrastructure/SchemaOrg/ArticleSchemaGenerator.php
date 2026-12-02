@@ -156,6 +156,16 @@ final class ArticleSchemaGenerator implements PageEntityGeneratorInterface
             );
         }
 
+        // Last resort: no person is maintained for this article and the site
+        // names no default author. The publishing organisation is then the
+        // author - true of any article a site publishes, and better than an
+        // article nobody can attribute (Google accepts an Organization as
+        // author). A site that wants a person named sets
+        // structuredContent.schema.defaultAuthorPersonSlug.
+        if (!isset($data['author']) && '' !== $siteBase) {
+            $data['author'] = ['@id' => $entityBase . '#organization'];
+        }
+
         if ('' !== $siteBase) {
             $data['publisher'] = ['@id' => $entityBase . '#organization'];
         }

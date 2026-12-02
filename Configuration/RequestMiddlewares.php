@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 return [
     'frontend' => [
+        // Wraps the static route resolver: the site's own robots.txt route
+        // answers, this middleware adds the named AI crawler groups to it.
+        'koh/structured-content-robots-txt' => [
+            'target' => \Koh\StructuredContent\Presentation\Middleware\RobotsTxtMiddleware::class,
+            'before' => [
+                'typo3/cms-frontend/static-route-resolver',
+            ],
+            'after' => [
+                'typo3/cms-frontend/site',
+                'typo3/cms-frontend/base-redirect-resolver',
+            ],
+        ],
         'koh/structured-content-llms-txt' => [
             'target' => \Koh\StructuredContent\Presentation\Middleware\LlmsTxtMiddleware::class,
             'before' => [
