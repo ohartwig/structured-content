@@ -155,21 +155,32 @@ final class ArticleAuthorAndImageFallbackTest extends TestCase
     }
 
     #[Test]
-    public function testWithoutDefaultAuthorSettingThereIsNoInventedAuthor(): void
+    public function testWithoutDefaultAuthorSettingNoPersonIsInvented(): void
     {
         $this->rows = [$this->personRow()];
 
         $document = $this->generator()->generate($this->page(['_siteSettings' => []]), []);
 
-        self::assertArrayNotHasKey('author', $document->data);
+        // The publishing organisation stands in, never a person nobody named.
+        self::assertSame(['@id' => 'https://example.com#organization'], $document->data['author']);
     }
 
     #[Test]
-    public function testUnknownDefaultAuthorSlugYieldsNoAuthor(): void
+    public function testUnknownDefaultAuthorSlugFallsBackToTheOrganisation(): void
     {
         $this->rows = [];
 
         $document = $this->generator()->generate($this->page(), []);
+
+        self::assertSame(['@id' => 'https://example.com#organization'], $document->data['author']);
+    }
+
+    #[Test]
+    public function testWithoutASiteBaseThereIsNoAuthorToReference(): void
+    {
+        $this->rows = [];
+
+        $document = $this->generator()->generate($this->page(['_siteBase' => '']), []);
 
         self::assertArrayNotHasKey('author', $document->data);
     }
