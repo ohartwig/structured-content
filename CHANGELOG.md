@@ -3,6 +3,16 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.17.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.16.0...v2.17.0) (2026-12-02)
+
+### :sparkles: Features
+
+* **robots:** shut out crawlers used only for model training ([5e11c45](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/5e11c453443a1f9a7fdf7f10acb0f7f9a79fa8f0))
+
+### :bug: Fixes
+
+* **schema:** the posts listed on an author page name their author ([9a198d6](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/9a198d66ea576163152339c107ad401ae3e6f43b))
+
 ## [2.16.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.15.2...v2.16.0) (2026-12-02)
 
 ### :sparkles: Features
