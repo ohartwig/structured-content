@@ -22,6 +22,8 @@ use TYPO3\CMS\Core\Site\Entity\Site;
  * site root's robots.txt. Every site that loads the set gets the named
  * groups without repeating the crawler list in each installation; a site
  * switches it off with `structuredContent.robotsTxt.nameAiCrawlers: false`.
+ * Crawlers used only for model training get `Disallow: /` unless the site
+ * sets `structuredContent.robotsTxt.blockTrainingCrawlers: false`.
  */
 final readonly class RobotsTxtMiddleware implements MiddlewareInterface
 {
@@ -51,7 +53,10 @@ final readonly class RobotsTxtMiddleware implements MiddlewareInterface
         }
 
         $body = (string) $response->getBody();
-        $rewritten = $this->groups->apply($body);
+        $rewritten = $this->groups->apply(
+            $body,
+            (bool) $settings->get('structuredContent.robotsTxt.blockTrainingCrawlers', true),
+        );
         if ($rewritten === $body) {
             return $response;
         }

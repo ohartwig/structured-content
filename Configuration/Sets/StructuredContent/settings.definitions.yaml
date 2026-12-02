@@ -266,6 +266,13 @@ settings:
     default: true
     category: structuredContent.robotsTxt
 
+  structuredContent.robotsTxt.blockTrainingCrawlers:
+    label: 'Block crawlers used only for model training'
+    description: 'With the named AI crawler groups on: crawlers whose only documented use is model training (GPTBot, ClaudeBot, Applebot-Extended, MistralAI-Training, CCBot) get Disallow: /, keeping the Content-Signal line. Training tokens that also feed answers (Google-Extended, meta-externalagent, Amazonbot), search crawlers and user fetches keep the rules of the * group.'
+    type: bool
+    default: true
+    category: structuredContent.robotsTxt
+
   structuredContent.llmsTxt.enabled:
     label: 'Enable llms.txt Auto-Generation'
     description: 'Generate /llms.txt and /llms-full.md automatically from the page tree. Replaces any static route configured for these paths.'

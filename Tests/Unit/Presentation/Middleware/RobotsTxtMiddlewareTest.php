@@ -24,13 +24,36 @@ final class RobotsTxtMiddlewareTest extends TestCase
 {
     private const string ROBOTS = "User-Agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n";
 
-    private function site(bool $enabled = true, string $base = 'https://example.com/'): Site
+    /**
+     * @param array<string, bool> $robotsTxt
+     */
+    private function site(bool $enabled = true, string $base = 'https://example.com/', array $robotsTxt = []): Site
     {
         return new Site('example', 1, [
             'base' => $base,
             'languages' => [['languageId' => 0, 'title' => 'Deutsch', 'locale' => 'de_DE.UTF-8', 'base' => '/']],
-            'settings' => ['structuredContent' => ['robotsTxt' => ['nameAiCrawlers' => $enabled]]],
+            'settings' => ['structuredContent' => ['robotsTxt' => ['nameAiCrawlers' => $enabled, ...$robotsTxt]]],
         ]);
+    }
+
+    #[Test]
+    public function testTrainingOnlyCrawlersAreBlockedByDefault(): void
+    {
+        $body = (string) $this->process('/robots.txt', $this->site(), $this->handler())->getBody();
+
+        self::assertStringContainsString("User-Agent: CCBot\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nDisallow: /\n", $body);
+        self::assertStringContainsString("User-Agent: MistralAI-User\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n", $body);
+    }
+
+    #[Test]
+    public function testASiteCanKeepTrainingCrawlersAllowed(): void
+    {
+        $site = $this->site(robotsTxt: ['blockTrainingCrawlers' => false]);
+
+        $body = (string) $this->process('/robots.txt', $site, $this->handler())->getBody();
+
+        self::assertStringNotContainsString('Disallow: /', $body);
+        self::assertStringContainsString('User-Agent: GPTBot', $body);
     }
 
     private function handler(string $body = self::ROBOTS, int $status = 200, string $type = 'text/plain; charset=utf-8'): RequestHandlerInterface
