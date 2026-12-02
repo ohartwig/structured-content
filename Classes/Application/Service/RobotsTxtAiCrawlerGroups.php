@@ -6,7 +6,8 @@ namespace Koh\StructuredContent\Application\Service;
 
 /**
  * Names the AI crawlers in a robots.txt that governs them only through
- * `User-Agent: *`, without changing what any of them may fetch.
+ * `User-Agent: *`; apart from the optional training block below, without
+ * changing what any of them may fetch.
  *
  * A crawler that finds a group naming it ignores the `*` group (RFC 9309,
  * 2.2.1). The groups added here therefore carry a verbatim copy of every rule
@@ -23,20 +24,34 @@ namespace Koh\StructuredContent\Application\Service;
  * the handbook (product/visibility-measurement.md, "Crawler tokens", read
  * 2026-11-28). Classic search crawlers (Googlebot, bingbot, Applebot) are
  * deliberately not named: their rules are search rules, set for search.
+ *
+ * Crawlers whose only documented use is model training may be shut out
+ * (`$blockTraining`): their group then says `Disallow: /`, keeping the
+ * Content-Signal line. Training tokens whose operator documents a second
+ * use that answers people - Google-Extended (grounding in Gemini apps and
+ * Vertex AI), meta-externalagent (also indexing for Meta's AI products),
+ * Amazonbot (also answers in Amazon's products) - sit in a group of their
+ * own and keep the rules of `*`: blocking them would also take the site out
+ * of those answers. Operators' pages read 2026-12-02.
  */
 final readonly class RobotsTxtAiCrawlerGroups
 {
+    /** Groups whose tokens are only used for model training. */
+    public const string TRAINING_ONLY = 'model training only';
+
     /** @var array<string, list<string>> purpose label => user-agent tokens */
     public const array GROUPS = [
-        'model training' => [
+        self::TRAINING_ONLY => [
             'GPTBot',
             'ClaudeBot',
-            'Google-Extended',
             'Applebot-Extended',
-            'meta-externalagent',
-            'Amazonbot',
             'MistralAI-Training',
             'CCBot',
+        ],
+        'model training, also used for answers' => [
+            'Google-Extended',
+            'meta-externalagent',
+            'Amazonbot',
         ],
         'search index' => [
             'OAI-SearchBot',
@@ -57,7 +72,7 @@ final readonly class RobotsTxtAiCrawlerGroups
         ],
     ];
 
-    public function apply(string $body): string
+    public function apply(string $body, bool $blockTraining = false): string
     {
         $lines = preg_split('/\r\n|\r|\n/', $body);
         if (false === $lines) {
@@ -118,8 +133,18 @@ final readonly class RobotsTxtAiCrawlerGroups
             foreach ($tokens as $token) {
                 $insert[] = 'User-Agent: ' . $token;
             }
-            foreach ($wildcardRules as $rule) {
-                $insert[] = $rule;
+            if ($blockTraining && self::TRAINING_ONLY === $purpose) {
+                // Keep everything but the path rules, then shut the door.
+                foreach ($wildcardRules as $rule) {
+                    if (1 !== preg_match('/^(allow|disallow)\s*:/i', $rule)) {
+                        $insert[] = $rule;
+                    }
+                }
+                $insert[] = 'Disallow: /';
+            } else {
+                foreach ($wildcardRules as $rule) {
+                    $insert[] = $rule;
+                }
             }
             $insert[] = '';
         }

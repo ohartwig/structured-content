@@ -105,6 +105,13 @@ final class ProfilePageSchemaGenerator implements ClaimsPageEntityInterface
             // PageDates. tstamp as datePublished made every edit look like a
             // publication.
             $entry = [...$entry, ...PageDates::fromPage($article)->toSchemaProperties()];
+            // The article is listed here because this person wrote it. Said
+            // explicitly, every BlogPosting in the graph has an author: a
+            // reader collecting all article nodes of the page otherwise
+            // counts each listed post as one nobody wrote.
+            if (null !== $personRef) {
+                $entry['author'] = $personRef;
+            }
             $hasPart[] = $entry;
         }
 

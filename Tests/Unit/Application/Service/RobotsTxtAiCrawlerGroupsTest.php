@@ -22,11 +22,11 @@ final class RobotsTxtAiCrawlerGroupsTest extends TestCase
     {
         $result = (new RobotsTxtAiCrawlerGroups())->apply(self::SITE);
 
-        self::assertStringContainsString("# AI crawlers: model training\nUser-Agent: GPTBot\n", $result);
+        self::assertStringContainsString("# AI crawlers: model training only\nUser-Agent: GPTBot\n", $result);
         self::assertStringContainsString("User-Agent: OAI-SearchBot\n", $result);
         self::assertStringContainsString("User-Agent: ChatGPT-User\n", $result);
         // One copy of the rules per group, plus the original in `*`.
-        self::assertSame(4, substr_count($result, "Content-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n"));
+        self::assertSame(5, substr_count($result, "Content-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n"));
         self::assertSame(1, substr_count($result, 'Sitemap:'));
         self::assertStringEndsWith("User-Agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n\nSitemap: https://example.com/sitemap.xml\n", $result);
     }
@@ -44,6 +44,36 @@ final class RobotsTxtAiCrawlerGroupsTest extends TestCase
             }
         }
         self::assertSame(['Disallow: /typo3/', 'Allow: /', 'Crawl-delay: 2'], $groups['*']);
+    }
+
+    #[Test]
+    public function testTrainingOnlyCrawlersAreShutOutAndEveryoneElseKeepsTheirRules(): void
+    {
+        $body = "User-Agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nDisallow: /typo3/\nAllow: /\n";
+
+        $groups = self::rulesByAgent((new RobotsTxtAiCrawlerGroups())->apply($body, true));
+
+        foreach (RobotsTxtAiCrawlerGroups::GROUPS as $purpose => $tokens) {
+            foreach ($tokens as $token) {
+                $expected = RobotsTxtAiCrawlerGroups::TRAINING_ONLY === $purpose
+                    ? ['Content-Signal: ai-train=no, search=yes, ai-input=yes', 'Disallow: /']
+                    : ['Content-Signal: ai-train=no, search=yes, ai-input=yes', 'Disallow: /typo3/', 'Allow: /'];
+                self::assertSame($expected, $groups[strtolower($token)], $token);
+            }
+        }
+        self::assertSame(['Content-Signal: ai-train=no, search=yes, ai-input=yes', 'Disallow: /typo3/', 'Allow: /'], $groups['*']);
+    }
+
+    /**
+     * Tokens whose operator documents a use that answers people besides
+     * training are never shut out with the training-only crawlers.
+     */
+    #[Test]
+    public function testTrainingTokensThatAlsoFeedAnswersAreNotInTheBlockedGroup(): void
+    {
+        foreach (['Google-Extended', 'meta-externalagent', 'Amazonbot'] as $token) {
+            self::assertNotContains($token, RobotsTxtAiCrawlerGroups::GROUPS[RobotsTxtAiCrawlerGroups::TRAINING_ONLY]);
+        }
     }
 
     #[Test]
@@ -69,7 +99,7 @@ final class RobotsTxtAiCrawlerGroupsTest extends TestCase
 
         $result = (new RobotsTxtAiCrawlerGroups())->apply($body);
 
-        self::assertStringStartsWith("User-agent: Googlebot\nAllow: /\n\n# AI crawlers: model training\n", $result);
+        self::assertStringStartsWith("User-agent: Googlebot\nAllow: /\n\n# AI crawlers: model training only\n", $result);
         self::assertStringEndsWith("\nUser-agent: Seznambot\nUser-agent: *\nDisallow: /private/\n", $result);
         self::assertSame(['Disallow: /private/'], self::rulesByAgent($result)['gptbot']);
     }
