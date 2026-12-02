@@ -292,7 +292,11 @@ final class SoftwareAndProfilePageSchemaGeneratorTest extends TestCase
         self::assertCount(2, $document->data['hasPart']);
         self::assertSame('BlogPosting', $document->data['hasPart'][0]['@type']);
         self::assertSame('Erster Beitrag', $document->data['hasPart'][0]['headline']);
-        self::assertSame('https://example.com/blog/erster', $document->data['hasPart'][0]['url']);
+        self::assertSame('https://example.com/blog/erster', $document->data['hasPart'][0]['url']);        // Every listed post names the person as its author: a reader that
+        // collects every BlogPosting node of the page finds none without one.
+        foreach ($document->data['hasPart'] as $part) {
+            self::assertSame(['@id' => 'https://example.com/autor/ada-lovelace#person'], $part['author']);
+        }
     }
 
     /**
