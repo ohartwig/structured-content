@@ -21,9 +21,7 @@ use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Context\LanguageAspectFactory;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Http\HtmlResponse;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\ConsumableNonce;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -48,6 +46,7 @@ final class JsonLdInjectorMiddleware implements MiddlewareInterface, LoggerAware
         private readonly Context $context,
         private readonly GlossaryLinkExtractor $glossaryLinkExtractor = new GlossaryLinkExtractor(),
         private readonly ?PageContentCollector $pageContentCollector = null,
+        private readonly ?AboutEntryLoader $aboutEntryLoader = null,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -140,7 +139,10 @@ final class JsonLdInjectorMiddleware implements MiddlewareInterface, LoggerAware
             $languageSchema = $siteLanguage->toArray()['structuredContent'] ?? [];
             $pageData['_languageSchema'] = is_array($languageSchema) ? $languageSchema : [];
         }
-        $pageData['_aboutEntries'] = $this->loadAboutEntries($pageUid);
+        // On a translated page the entries of the page translation, falling
+        // back to those of the default page. See AboutEntryLoader.
+        $pageData['_aboutEntries'] = ($this->aboutEntryLoader ?? new AboutEntryLoader($this->connectionPool))
+            ->load($pageUid, $pageData);
         // dpn-glossary integration: the parser links every term it finds in the
         // rendered content. The response body (after the parser ran inside
         // $handler->handle()) is scanned for those links; the slugs feed
@@ -550,35 +552,5 @@ final class JsonLdInjectorMiddleware implements MiddlewareInterface, LoggerAware
         }
 
         return array_values(array_unique($hosts));
-    }
-
-    /**
-     * Laedt die Per-Page about-Entries aus der IRRE-Tabelle
-     * tx_structuredcontent_about_entry. Eine zusaetzliche Query pro Seite,
-     * deren Result pro Generator-Run wiederverwendet wird (vs. 3 Queries
-     * wenn jeder Generator selber laedt).
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function loadAboutEntries(int $pageUid): array
-    {
-        if ($pageUid <= 0) {
-            return [];
-        }
-
-        $qb = $this->connectionPool->getQueryBuilderForTable('tx_structuredcontent_about_entry');
-        $qb->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
-        $result = $qb
-            ->select('schema_type', 'name', 'same_as', 'sorting')
-            ->from('tx_structuredcontent_about_entry')
-            ->where(
-                $qb->expr()->eq('parent_table', $qb->createNamedParameter('pages')),
-                $qb->expr()->eq('parent_field', $qb->createNamedParameter('tx_structuredcontent_about')),
-                $qb->expr()->eq('parent_uid', $qb->createNamedParameter($pageUid, \Doctrine\DBAL\ParameterType::INTEGER)),
-            )
-            ->orderBy('sorting', 'ASC')
-            ->executeQuery();
-
-        return $result->fetchAllAssociative();
     }
 }

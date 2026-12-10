@@ -1,0 +1,21 @@
+"pages"
+,"uid","pid","title","slug","doktype","sys_language_uid","l10n_parent","deleted","hidden"
+,1,0,"Root","/",1,0,0,0,0
+,2,1,"Beitrag","/beitrag",1,0,0,0,0
+,3,1,"Post","/post",1,1,2,0,0
+,4,1,"Älterer Beitrag","/aelterer-beitrag",1,0,0,0,0
+,5,1,"Older post","/older-post",1,1,4,0,0
+"tx_structuredcontent_about_entry"
+,"uid","pid","parent_uid","parent_table","parent_field","sys_language_uid","l10n_parent","sorting","deleted","hidden","schema_type","name","same_as"
+,10,2,2,"pages","tx_structuredcontent_about",0,0,2,0,0,"Thing","Quelloffene Software","https://de.wikipedia.org/wiki/Open_Source"
+,11,2,2,"pages","tx_structuredcontent_about",0,0,1,0,0,"SoftwareApplication","TYPO3","https://de.wikipedia.org/wiki/TYPO3"
+,12,2,2,"pages","tx_structuredcontent_about",0,0,3,0,1,"Thing","Versteckt",""
+,13,2,2,"pages","tx_structuredcontent_about",0,0,4,1,0,"Thing","Gelöscht",""
+,14,2,2,"pages","tx_structuredcontent_about",1,0,5,0,0,"Thing","English entry on the German page",""
+,15,2,2,"pages","tx_structuredcontent_about",-1,0,6,0,0,"Organization","Kai Ole Hartwig",""
+,20,2,3,"pages","tx_structuredcontent_about",1,10,2,0,0,"Thing","Open-source software","https://en.wikipedia.org/wiki/Open-source_software"
+,21,2,3,"pages","tx_structuredcontent_about",1,11,1,0,0,"SoftwareApplication","TYPO3","https://en.wikipedia.org/wiki/TYPO3"
+,22,2,3,"pages","tx_structuredcontent_about",1,0,3,0,1,"Thing","Hidden",""
+,23,2,3,"pages","tx_structuredcontent_about",2,0,4,0,0,"Thing","Entry in another language",""
+,24,2,3,"pages","tx_structuredcontent_other",1,0,5,0,0,"Thing","Another field",""
+,30,4,4,"pages","tx_structuredcontent_about",0,0,1,0,0,"Thing","Kubernetes","https://de.wikipedia.org/wiki/Kubernetes"
