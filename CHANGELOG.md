@@ -3,6 +3,16 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.17.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.17.0...v2.17.1) (2026-12-10)
+
+### :bug: Fixes
+
+* **jsonld:** a translated page lists the about entries of its translation ([ad46073](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/ad46073e6139d6659db6fc4fb25d1664796260e2))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([7c587b8](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/7c587b826f9d1756408e5bd742ef2451adedc857))
+
 ## [2.17.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.16.0...v2.17.0) (2026-12-02)
 
 ### :sparkles: Features
