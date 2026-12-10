@@ -177,16 +177,40 @@ final class DataHandlerHook
 
         // Cache-Tag-basierter Flush — TYPO3 setzt beim Page-Render den
         // pageId_<uid>-Tag auf alle gecachten Eintraege der Page.
+        // Entries of a page translation hang on the uid of the translation
+        // record, but every language of a page is cached under the tag of
+        // the default-language page (the routed page id). Flushing only the
+        // overlay uid would hit nothing.
+        $tags = ['pageId_' . $parentUid];
+        $defaultPageUid = $this->defaultLanguagePageUid($parentUid);
+        if ($defaultPageUid > 0 && $defaultPageUid !== $parentUid) {
+            $tags[] = 'pageId_' . $defaultPageUid;
+        }
+
         $cacheManager = $this->getCacheManager();
-        try {
-            $cacheManager->getCache('pages')->flushByTag('pageId_' . $parentUid);
-        } catch (\Throwable) {
-            // Cache nicht verfuegbar — silent skip.
+        foreach (['pages', 'structured_content_schema'] as $cacheIdentifier) {
+            try {
+                $cacheManager->getCache($cacheIdentifier)->flushByTags($tags);
+            } catch (\Throwable) {
+                // Cache nicht verfuegbar — silent skip.
+            }
         }
-        try {
-            $cacheManager->getCache('structured_content_schema')->flushByTag('pageId_' . $parentUid);
-        } catch (\Throwable) {
-            // Cache nicht verfuegbar — silent skip.
-        }
+    }
+
+    /**
+     * The default-language page of a page translation, or 0 when the page is
+     * in the default language itself (or does not exist).
+     */
+    private function defaultLanguagePageUid(int $pageUid): int
+    {
+        $qb = $this->getConnectionPool()->getQueryBuilderForTable('pages');
+        $qb->getRestrictions()->removeAll();
+
+        return (int) $qb->select('l10n_parent')
+            ->from('pages')
+            ->where($qb->expr()->eq('uid', $qb->createNamedParameter($pageUid, ParameterType::INTEGER)))
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
     }
 }
