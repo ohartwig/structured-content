@@ -177,6 +177,30 @@ Extend the `structuredContent.schema.*` namespace per site. Consumed by Organiza
 
 Footer-Settings (`footerLinkedIn/footerGitHub/footerInstagram/footerTwitter/footerFacebook/footerBluesky`) are also collected into `sameAs` and deduplicated against the schema.sameAs CSV. `footerWebsite` is **NEVER** added to sameAs (the own site belongs in `url`).
 
+### Markdown front matter
+
+A page requested with `Accept: text/markdown` is answered as Markdown. Other
+extensions can put a YAML front-matter block at the top of that answer by
+listening to `Koh\StructuredContent\Presentation\Event\MarkdownFrontMatterEvent`:
+
+```php
+#[AsEventListener(identifier: 'my-extension/front-matter')]
+final readonly class AddFrontMatter
+{
+    public function __invoke(MarkdownFrontMatterEvent $event): void
+    {
+        // getSite(), getPageId(), getLanguageId() and getRequest() describe the page.
+        $event->set('agent', ['endpoint' => 'https://example.com/.well-known/search?q={query}']);
+    }
+}
+```
+
+`set()` takes a top-level key and plain data (scalars, null, arrays of
+those); the middleware dumps all entries with the Symfony YAML component
+between `---` fences, followed by a blank line and the page. Without entries
+the answer is unchanged. The answer is cached publicly, so entries must not
+depend on the visitor.
+
 ### CLI Commands
 
 ```bash

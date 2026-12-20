@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Koh\StructuredContent\Presentation\Middleware;
 
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
+use Koh\StructuredContent\Presentation\Event\MarkdownFrontMatterEvent;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -49,6 +51,10 @@ use TYPO3\CMS\Frontend\Page\PageInformation;
  * redirect further down the chain. All of these fall through to the regular
  * response. Static routes (robots.txt, security.txt) never get here: the
  * static route resolver answers them before the page is resolved.
+ *
+ * Other extensions add YAML front matter to the answer by listening to
+ * {@see MarkdownFrontMatterEvent}; with no entries the body starts with the
+ * page title as before.
  */
 final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareInterface
 {
@@ -57,6 +63,7 @@ final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareI
         private SiteContextFactory $siteContextFactory,
         private ResponseFactoryInterface $responseFactory,
         private StreamFactoryInterface $streamFactory,
+        private ?EventDispatcherInterface $eventDispatcher = null,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -82,6 +89,12 @@ final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareI
             // fall through to HTML rather than serve an empty body the agent
             // would interpret as a successful empty response.
             return $handler->handle($request);
+        }
+
+        if (null !== $this->eventDispatcher) {
+            $event = new MarkdownFrontMatterEvent($request, $site, $pageInfo->getId(), $languageId);
+            $this->eventDispatcher->dispatch($event);
+            $markdown = $event->render() . $markdown;
         }
 
         $tokens = (int) ceil(mb_strlen($markdown) / 4);
