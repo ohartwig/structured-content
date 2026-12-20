@@ -30,6 +30,9 @@ final class MarkdownFrontMatterEvent
 {
     private const string KEY_PATTERN = '/^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/D';
 
+    /** How deep arrays may nest inside one entry. */
+    private const int MAX_DEPTH = 8;
+
     /** @var array<string, mixed> */
     private array $frontMatter = [];
 
@@ -106,7 +109,7 @@ final class MarkdownFrontMatterEvent
             return '';
         }
 
-        return "---\n" . Yaml::dump($this->frontMatter, 16, 2, Yaml::DUMP_EXCEPTION_ON_INVALID_TYPE) . "---\n\n";
+        return "---\n" . Yaml::dump($this->frontMatter, \PHP_INT_MAX, 2, Yaml::DUMP_EXCEPTION_ON_INVALID_TYPE) . "---\n\n";
     }
 
     private static function isPlainData(mixed $value, int $depth = 0): bool
@@ -114,7 +117,7 @@ final class MarkdownFrontMatterEvent
         if (null === $value || is_scalar($value)) {
             return true;
         }
-        if (!is_array($value) || $depth >= 8) {
+        if (!is_array($value) || $depth >= self::MAX_DEPTH) {
             return false;
         }
         foreach ($value as $item) {

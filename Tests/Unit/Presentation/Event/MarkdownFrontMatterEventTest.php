@@ -114,6 +114,7 @@ final class MarkdownFrontMatterEventTest extends TestCase
     public function invalidKeysAreRejected(string $key): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionCode(1797787201);
 
         $this->event()->set($key, 'x');
     }
@@ -122,6 +123,7 @@ final class MarkdownFrontMatterEventTest extends TestCase
     public function objectsAreRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionCode(1797787202);
 
         $this->event()->set('agent', ['nested' => new \stdClass()]);
     }
@@ -136,5 +138,22 @@ final class MarkdownFrontMatterEventTest extends TestCase
         $event->set('d', [1, 2]);
 
         self::assertSame(['a' => true, 'b' => 1.5, 'c' => null, 'd' => [1, 2]], Yaml::parse(substr($event->render(), 4, -5)));
+    }
+
+    #[Test]
+    public function arraysNestEightLevelsDeepAndNoDeeper(): void
+    {
+        $value = 'leaf';
+        for ($i = 0; $i < 8; ++$i) {
+            $value = [$value];
+        }
+        $event = $this->event();
+        $event->set('deep', $value);
+
+        self::assertSame(['deep' => $value], Yaml::parse(substr($event->render(), 4, -5)));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionCode(1797787202);
+        $event->set('deeper', [$value]);
     }
 }
