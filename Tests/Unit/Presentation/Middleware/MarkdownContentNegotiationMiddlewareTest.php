@@ -6,10 +6,12 @@ namespace Koh\StructuredContent\Tests\Unit\Presentation\Middleware;
 
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
 use Koh\StructuredContent\Domain\Contract\PageTreeRepositoryInterface;
+use Koh\StructuredContent\Presentation\Event\MarkdownFrontMatterEvent;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
 use Koh\StructuredContent\Presentation\Middleware\MarkdownContentNegotiationMiddleware;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -38,7 +40,7 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
     /** @var array<string, mixed> */
     private array $page = ['uid' => 1, 'pid' => 0, 'doktype' => 1, 'title' => 'Startseite', 'slug' => '/'];
 
-    private function middleware(): MarkdownContentNegotiationMiddleware
+    private function middleware(?EventDispatcherInterface $eventDispatcher = null): MarkdownContentNegotiationMiddleware
     {
         $pageTree = $this->createStub(PageTreeRepositoryInterface::class);
         $pageTree->method('loadVisiblePage')->willReturnCallback(fn(): array => $this->page);
@@ -49,7 +51,31 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
             new SiteContextFactory(),
             new ResponseFactory(),
             new StreamFactory(),
+            $eventDispatcher,
         );
+    }
+
+    /**
+     * @param \Closure(MarkdownFrontMatterEvent): void $listener
+     */
+    private function dispatcher(\Closure $listener): EventDispatcherInterface
+    {
+        return new class ($listener) implements EventDispatcherInterface {
+            public ?object $dispatched = null;
+
+            /** @param \Closure(MarkdownFrontMatterEvent): void $listener */
+            public function __construct(private readonly \Closure $listener) {}
+
+            public function dispatch(object $event): object
+            {
+                $this->dispatched = $event;
+                if ($event instanceof MarkdownFrontMatterEvent) {
+                    ($this->listener)($event);
+                }
+
+                return $event;
+            }
+        };
     }
 
     private function handler(): RequestHandlerInterface
@@ -171,5 +197,56 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
 
         self::assertTrue($this->handlerCalled);
         self::assertSame('<html>die gerenderte Antwort</html>', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function frontMatterFromListenersPrecedesThePage(): void
+    {
+        $dispatcher = $this->dispatcher(static function (MarkdownFrontMatterEvent $event): void {
+            $event->set('agent', ['method' => 'GET']);
+        });
+
+        $response = $this->middleware($dispatcher)->process($this->request(), $this->handler());
+        $body = (string) $response->getBody();
+
+        self::assertStringStartsWith("---\nagent:\n  method: GET\n---\n\n# Startseite", $body);
+        self::assertSame((string) (int) ceil(mb_strlen($body) / 4), $response->getHeaderLine('X-Markdown-Tokens'));
+    }
+
+    #[Test]
+    public function theEventDescribesTheAnsweredPage(): void
+    {
+        $seen = null;
+        $dispatcher = $this->dispatcher(static function (MarkdownFrontMatterEvent $event) use (&$seen): void {
+            $seen = [$event->getPageId(), $event->getLanguageId(), $event->getSite()->getIdentifier()];
+        });
+
+        $this->middleware($dispatcher)->process($this->request(), $this->handler());
+
+        self::assertSame([1, 0, 'example'], $seen);
+    }
+
+    #[Test]
+    public function withoutListenerEntriesThePageStartsWithItsTitle(): void
+    {
+        $dispatcher = $this->dispatcher(static function (MarkdownFrontMatterEvent $event): void {});
+
+        $response = $this->middleware($dispatcher)->process($this->request(), $this->handler());
+
+        self::assertStringStartsWith('# Startseite', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function noEventForResponsesThatAreNotMarkdown(): void
+    {
+        $called = false;
+        $dispatcher = $this->dispatcher(static function () use (&$called): void {
+            $called = true;
+        });
+
+        $this->middleware($dispatcher)->process($this->request(pageType: '1533906435'), $this->handler());
+        $this->middleware($dispatcher)->process($this->request(accept: 'text/html'), $this->handler());
+
+        self::assertFalse($called);
     }
 }
