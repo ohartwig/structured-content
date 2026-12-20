@@ -3,6 +3,25 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.18.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.17.1...v2.18.0) (2026-12-20)
+
+### :sparkles: Features
+
+* add MarkdownFrontMatterEvent for front matter in Markdown pages ([3b2143f](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/3b2143f20de2ab62cbd96e5e9de93c48a5aa7410))
+
+### :white_check_mark: Tests
+
+* pin exception codes and nesting depth of MarkdownFrontMatterEvent ([3b9eb0b](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/3b9eb0b9d237025ebf7c59480b50eb08ade8c930))
+
+### :repeat: Continuous Integrations
+
+* GitHub token for the mirror from OpenBao ([dde1ecb](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/dde1ecbdcd91b820046fd77e02aa391fab215455))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([952123a](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/952123a40d2f5e31d5300143432a3e07a481d796))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.4.77-8.5 ([58b9799](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/58b97995423f45a008647c5c4cf5dd46e98a752e))
+
 ## [2.17.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.17.0...v2.17.1) (2026-12-10)
 
 ### :bug: Fixes
