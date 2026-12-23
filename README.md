@@ -177,6 +177,10 @@ Extend the `structuredContent.schema.*` namespace per site. Consumed by Organiza
 
 Footer-Settings (`footerLinkedIn/footerGitHub/footerInstagram/footerTwitter/footerFacebook/footerBluesky`) are also collected into `sameAs` and deduplicated against the schema.sameAs CSV. `footerWebsite` is **NEVER** added to sameAs (the own site belongs in `url`).
 
+### Caching of the generated answers
+
+Pages answered as Markdown, `llms.txt` and `llms-full.md` are sent with `Cache-Control: public, max-age=3600`, or less when the page's end date comes earlier. A request with a frontend or backend session, or a preview, can see more than a visitor does; its answer is sent with `private, no-store`.
+
 ### Markdown front matter
 
 A page requested with `Accept: text/markdown` is answered as Markdown. Other

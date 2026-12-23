@@ -8,6 +8,7 @@ use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
 use Koh\StructuredContent\Domain\Contract\PageTreeRepositoryInterface;
 use Koh\StructuredContent\Presentation\Event\MarkdownFrontMatterEvent;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
+use Koh\StructuredContent\Presentation\Http\SharedCachePolicy;
 use Koh\StructuredContent\Presentation\Middleware\MarkdownContentNegotiationMiddleware;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -15,6 +16,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -51,6 +53,7 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
             new SiteContextFactory(),
             new ResponseFactory(),
             new StreamFactory(),
+            new SharedCachePolicy(new Context()),
             $eventDispatcher,
         );
     }
@@ -107,6 +110,7 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
         $pageInformation = new PageInformation();
         $pageInformation->setId((int) $this->page['uid']);
         $pageInformation->setPageRecord($this->page);
+        $pageInformation->setRootLine([$this->page]);
 
         return (new ServerRequest('https://example.com/', 'GET'))
             ->withHeader('Accept', $accept)
