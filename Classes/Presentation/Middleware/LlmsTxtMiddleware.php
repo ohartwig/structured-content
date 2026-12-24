@@ -6,6 +6,7 @@ namespace Koh\StructuredContent\Presentation\Middleware;
 
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
+use Koh\StructuredContent\Presentation\Http\SharedCachePolicy;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -31,6 +32,7 @@ final readonly class LlmsTxtMiddleware implements MiddlewareInterface
         private SiteContextFactory $siteContextFactory,
         private ResponseFactoryInterface $responseFactory,
         private StreamFactoryInterface $streamFactory,
+        private SharedCachePolicy $cachePolicy,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -69,7 +71,7 @@ final readonly class LlmsTxtMiddleware implements MiddlewareInterface
 
         $response = $this->responseFactory->createResponse(200)
             ->withHeader('Content-Type', $contentType)
-            ->withHeader('Cache-Control', 'public, max-age=3600')
+            ->withHeader('Cache-Control', $this->cachePolicy->cacheControl())
             ->withHeader('X-Robots-Tag', 'noindex')
             ->withBody($stream);
 

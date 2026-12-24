@@ -7,6 +7,7 @@ namespace Koh\StructuredContent\Presentation\Middleware;
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
 use Koh\StructuredContent\Presentation\Event\MarkdownFrontMatterEvent;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
+use Koh\StructuredContent\Presentation\Http\SharedCachePolicy;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -37,7 +38,8 @@ use TYPO3\CMS\Frontend\Page\PageInformation;
  *
  * Vary: Accept ensures intermediate caches (Caddy, Cloudflare) do not
  * serve the markdown variant to a browser asking for text/html or
- * vice versa.
+ * vice versa. They may store the answer only when it was built for an
+ * anonymous visitor, see {@see SharedCachePolicy}.
  *
  * Only a request for a regular page is answered: page type 0 and no route
  * arguments. The decision has to be taken on the request, because this
@@ -63,6 +65,7 @@ final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareI
         private SiteContextFactory $siteContextFactory,
         private ResponseFactoryInterface $responseFactory,
         private StreamFactoryInterface $streamFactory,
+        private SharedCachePolicy $cachePolicy,
         private ?EventDispatcherInterface $eventDispatcher = null,
     ) {}
 
@@ -104,7 +107,7 @@ final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareI
             ->withHeader('Content-Type', 'text/markdown; charset=utf-8')
             ->withHeader('X-Markdown-Tokens', (string) $tokens)
             ->withHeader('Vary', 'Accept')
-            ->withHeader('Cache-Control', 'public, max-age=3600')
+            ->withHeader('Cache-Control', $this->cachePolicy->cacheControl(array_values($pageInfo->getRootLine())))
             ->withBody($stream);
     }
 
@@ -141,9 +144,10 @@ final readonly class MarkdownContentNegotiationMiddleware implements MiddlewareI
             return false;
         }
         foreach (explode(',', $accept) as $part) {
-            $type = trim(explode(';', $part)[0]);
-            if (0 === strcasecmp($type, 'text/markdown')) {
-                return true;
+            $parameters = array_map(trim(...), explode(';', $part));
+            if (0 === strcasecmp(array_shift($parameters), 'text/markdown')) {
+                // RFC 9110, 12.4.2: a weight of 0 means "not acceptable".
+                return [] === preg_grep('/^q\s*=\s*0(\.0{0,3})?$/i', $parameters);
             }
         }
 

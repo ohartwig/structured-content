@@ -7,12 +7,14 @@ namespace Koh\StructuredContent\Tests\Unit\Presentation\Middleware;
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
 use Koh\StructuredContent\Domain\Contract\PageTreeRepositoryInterface;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
+use Koh\StructuredContent\Presentation\Http\SharedCachePolicy;
 use Koh\StructuredContent\Presentation\Middleware\LlmsTxtMiddleware;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -70,6 +72,7 @@ final class LlmsTxtMiddlewareTest extends TestCase
             new SiteContextFactory(),
             new ResponseFactory(),
             new StreamFactory(),
+            new SharedCachePolicy(new Context()),
         );
     }
 

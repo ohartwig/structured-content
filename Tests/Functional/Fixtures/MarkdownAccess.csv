@@ -1,0 +1,20 @@
+"fe_groups"
+,"uid","pid","title"
+,1,1,"Members"
+"fe_users"
+,"uid","pid","username","usergroup"
+,1,1,"member","1"
+"be_users"
+,"uid","pid","username","admin","deleted","disable"
+,1,0,"admin",1,0,0
+"pages"
+,"uid","pid","title","slug","doktype","hidden","fe_group","endtime","extendToSubpages"
+,1,0,"Home","/",1,0,"",0,0
+,2,1,"Members page","/members",1,0,"1",0,0
+,3,1,"Hidden page","/hidden",1,1,"",0,0
+"tt_content"
+,"uid","pid","CType","header","bodytext","fe_group","sorting"
+,1,1,"text","Welcome","Public text","",1
+,2,1,"text","Members only","Text for members","1",2
+,3,2,"text","Internal","Text of the members page","",1
+,4,3,"text","Draft","Text of the hidden page","",1
