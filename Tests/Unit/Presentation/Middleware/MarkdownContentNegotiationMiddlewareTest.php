@@ -204,6 +204,24 @@ final class MarkdownContentNegotiationMiddlewareTest extends TestCase
     }
 
     #[Test]
+    public function theWeightInAcceptDecides(): void
+    {
+        foreach ([
+            'text/markdown;q=0' => true,
+            'text/markdown; Q = 0.000' => true,
+            'text/html, text/markdown;charset=utf-8;q=0.0' => true,
+            'TEXT/MARKDOWN' => false,
+            'text/markdown;q=0.5' => false,
+            'text/markdown;q=0.001' => false,
+            'text/html;q=0, text/markdown' => false,
+        ] as $accept => $fallsThrough) {
+            $this->handlerCalled = false;
+            $this->middleware()->process($this->request(accept: $accept), $this->handler());
+            self::assertSame($fallsThrough, $this->handlerCalled, $accept);
+        }
+    }
+
+    #[Test]
     public function frontMatterFromListenersPrecedesThePage(): void
     {
         $dispatcher = $this->dispatcher(static function (MarkdownFrontMatterEvent $event): void {
