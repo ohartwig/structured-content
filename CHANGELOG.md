@@ -3,6 +3,21 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.18.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.18.0...v2.18.1) (2026-12-24)
+
+### :bug: Fixes
+
+* **markdown:** keep answers of signed-in users out of shared caches ([c50f120](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/c50f1208cf2739ad18589f85f110fe40d621063d))
+
+### :white_check_mark: Tests
+
+* cover the cache policy and the Accept weights in the unit suite ([2f28132](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/2f281329201828697e38881c2645dc5a8237218c))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([e70f698](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/e70f698d997ebe1879bf0f44ca6e4626519e134d))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.4.143-8.5 ([7466466](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/74664661aef910bfaa7fe54375058d0507fd392e))
+
 ## [2.18.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.17.1...v2.18.0) (2026-12-20)
 
 ### :sparkles: Features
