@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Koh\StructuredContent\Presentation\Middleware;
 
 use Koh\StructuredContent\Application\Service\LlmsTxtGeneratorService;
+use Koh\StructuredContent\Presentation\Event\LlmsTxtAgentEndpointsEvent;
 use Koh\StructuredContent\Presentation\Factory\SiteContextFactory;
 use Koh\StructuredContent\Presentation\Http\SharedCachePolicy;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -24,6 +26,10 @@ use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
  *
  * Runs `before` the page-resolver so it short-circuits the regular routing
  * pipeline before TYPO3 tries to find a page record matching these slugs.
+ *
+ * The llms.txt ends with the endpoints other extensions announce through
+ * {@see LlmsTxtAgentEndpointsEvent} (koh/typo3-agent-search: Search for
+ * Agents), under "## Agent endpoints" as a Sylius shop's llms.txt has them.
  */
 final readonly class LlmsTxtMiddleware implements MiddlewareInterface
 {
@@ -33,6 +39,7 @@ final readonly class LlmsTxtMiddleware implements MiddlewareInterface
         private ResponseFactoryInterface $responseFactory,
         private StreamFactoryInterface $streamFactory,
         private SharedCachePolicy $cachePolicy,
+        private ?EventDispatcherInterface $eventDispatcher = null,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -63,6 +70,15 @@ final readonly class LlmsTxtMiddleware implements MiddlewareInterface
 
         if ('' === $body) {
             return $handler->handle($request);
+        }
+
+        if ('llms.txt' === $file && null !== $this->eventDispatcher) {
+            $event = new LlmsTxtAgentEndpointsEvent($request, $site, $language->getLanguageId());
+            $this->eventDispatcher->dispatch($event);
+            $section = $event->render();
+            if ('' !== $section) {
+                $body = rtrim($body, "\n") . "\n" . $section;
+            }
         }
 
         $contentType = 'llms.txt' === $file ? 'text/plain; charset=utf-8' : 'text/markdown; charset=utf-8';
