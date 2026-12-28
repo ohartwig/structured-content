@@ -205,6 +205,32 @@ between `---` fences, followed by a blank line and the page. Without entries
 the answer is unchanged. The answer is cached publicly, so entries must not
 depend on the visitor.
 
+### Agent endpoints in llms.txt
+
+Other extensions can list the endpoints an agent may call at the end of the
+`llms.txt`, under `## Agent endpoints` (the section a Sylius shop's llms.txt
+has), by listening to
+`Koh\StructuredContent\Presentation\Event\LlmsTxtAgentEndpointsEvent`:
+
+```php
+#[AsEventListener(identifier: 'my-extension/llms-txt-endpoints')]
+final readonly class AnnounceSearch
+{
+    public function __invoke(LlmsTxtAgentEndpointsEvent $event): void
+    {
+        // getSite(), getLanguageId() and getRequest() describe the file.
+        $event->add('Search for Agents', 'https://example.com/.well-known/search', 'Site search in Markdown: GET ?q={query}.');
+    }
+}
+```
+
+`add()` takes a title, an absolute http(s) URL and an optional description,
+and replaces an endpoint with the same URL. Title and description are
+flattened to one line and cannot open a link, heading or list of their own.
+Without endpoints the file is unchanged; `llms-full.md` never gets the
+section. The file is cached publicly, so endpoints must not depend on the
+visitor.
+
 ### CLI Commands
 
 ```bash
