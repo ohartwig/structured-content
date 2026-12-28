@@ -3,6 +3,24 @@
 This package continues `moselwal/structured-content` (last release 2.13.4) as
 `koh/structured-content` with a fresh history. Releases from 2.14.0 on are listed here.
 
+## [2.19.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.18.1...v2.19.0) (2026-12-28)
+
+### :sparkles: Features
+
+* **llms-txt:** agent endpoints announced by other extensions ([be9851f](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/be9851f7fdb854334ee2cb4b820c0ec19140b616))
+
+### :white_check_mark: Tests
+
+* **functional:** count the page end from EXEC_TIME, not time() ([27c46db](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/27c46db9b514bbd5b486c91d0d1286d2db3d30cd))
+
+### :repeat: Continuous Integrations
+
+* drop the packagist-submit include ([ff6854e](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/ff6854eddc08229b7c88d6dad4834be8caae7098))
+
+### :repeat: Chores
+
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.5.18-8.5 ([02b5705](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/commit/02b5705983f0f6c4098c3556c9b8fa645789d769))
+
 ## [2.18.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/structured-content/compare/v2.18.0...v2.18.1) (2026-12-24)
 
 ### :bug: Fixes
