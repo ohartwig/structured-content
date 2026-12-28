@@ -108,7 +108,11 @@ final class MarkdownAccessTest extends FunctionalTestCase
     #[Test]
     public function anAnswerIsNotStoredLongerThanThePageIsOnline(): void
     {
-        $this->getConnectionPool()->getConnectionForTable('pages')->update('pages', ['endtime' => time() + 600], ['uid' => 1]);
+        // The request reads the time from the date aspect, which TYPO3 fills
+        // from EXEC_TIME at bootstrap. Counting from time() instead let a
+        // slow runner cross a second and answer 601 (main pipelines 662081, 662578).
+        $now = (int) ($GLOBALS['EXEC_TIME'] ?? time());
+        $this->getConnectionPool()->getConnectionForTable('pages')->update('pages', ['endtime' => $now + 600], ['uid' => 1]);
 
         self::assertSame(1, preg_match('/^public, max-age=(\d+)$/', $this->markdown('/')->getHeaderLine('Cache-Control'), $match));
         self::assertGreaterThan(0, (int) $match[1]);
